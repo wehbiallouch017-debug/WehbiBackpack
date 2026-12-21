@@ -22,6 +22,7 @@ public class WehbiBackpack extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
+
         saveDefaultConfig();
 
         backpackManager = new BackpackManager(this);
@@ -38,6 +39,7 @@ public class WehbiBackpack extends JavaPlugin implements Listener {
             String label,
             String[] args
     ) {
+
         if (!command.getName().equalsIgnoreCase("backpack")) {
             return false;
         }
@@ -71,18 +73,25 @@ public class WehbiBackpack extends JavaPlugin implements Listener {
         Inventory backpack = openBackpacks.get(uuid);
 
         if (backpack == event.getInventory()) {
+
             backpackManager.saveBackpack(player, backpack);
+
             openBackpacks.remove(uuid);
         }
     }
 
     @Override
     public void onDisable() {
+
         for (Map.Entry<UUID, Inventory> entry : openBackpacks.entrySet()) {
-            backpackManager.saveBackpack(
-                    getServer().getPlayer(entry.getKey()),
-                    entry.getValue()
-            );
+
+            Player player = getServer().getPlayer(entry.getKey());
+
+            if (player != null) {
+                backpackManager.saveBackpack(player, entry.getValue());
+            }
         }
+
+        getLogger().info("WEHBI BACKPACK gespeichert und beendet!");
     }
 }
