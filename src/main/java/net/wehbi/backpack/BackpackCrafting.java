@@ -25,9 +25,14 @@ public class BackpackCrafting {
         registerBackpack(BackpackTier.GOLD, Material.GOLD_INGOT);
         registerBackpack(BackpackTier.DIAMOND, Material.DIAMOND);
         registerBackpack(BackpackTier.NETHERITE, Material.NETHERITE_INGOT);
+
+        registerUpgrade(BackpackTier.COPPER, Material.IRON_INGOT);
+        registerUpgrade(BackpackTier.IRON, Material.GOLD_INGOT);
+        registerUpgrade(BackpackTier.GOLD, Material.DIAMOND);
+        registerUpgrade(BackpackTier.DIAMOND, Material.NETHERITE_INGOT);
     }
 
-    private void registerBackpack(BackpackTier tier, Material material) {
+    private ItemStack createBackpack(BackpackTier tier) {
 
         ItemStack backpack = new ItemStack(Material.CHEST);
         ItemMeta meta = backpack.getItemMeta();
@@ -41,6 +46,16 @@ public class BackpackCrafting {
         );
 
         backpack.setItemMeta(meta);
+
+        return backpack;
+    }
+
+    private void registerBackpack(
+            BackpackTier tier,
+            Material material
+    ) {
+
+        ItemStack backpack = createBackpack(tier);
 
         NamespacedKey key = new NamespacedKey(
                 plugin,
@@ -60,5 +75,36 @@ public class BackpackCrafting {
 
         Bukkit.addRecipe(recipe);
     }
-}
 
+    private void registerUpgrade(
+            BackpackTier oldTier,
+            Material material
+    ) {
+
+        BackpackTier newTier = oldTier.getNextTier();
+
+        if (newTier == null) {
+            return;
+        }
+
+        ItemStack backpack = createBackpack(newTier);
+
+        NamespacedKey key = new NamespacedKey(
+                plugin,
+                "upgrade_" + oldTier.name().toLowerCase()
+        );
+
+        ShapedRecipe recipe = new ShapedRecipe(key, backpack);
+
+        recipe.shape(
+                "MMM",
+                "MBM",
+                "MMM"
+        );
+
+        recipe.setIngredient('M', material);
+        recipe.setIngredient('B', Material.CHEST);
+
+        Bukkit.addRecipe(recipe);
+    }
+}
