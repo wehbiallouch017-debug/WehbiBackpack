@@ -1,8 +1,11 @@
-
 name: WehbiBackpack
 version: 1.0.0
 main: net.wehbi.backpack.WehbiBackpack
-api-version: '26.1'
+api-version: '1.21'
 author: Wehbi
-description: The official Wehbi Backpack plugin
+description: WEHBI BACKPACK
 
+commands:
+  backpack:
+    description: Öffnet deinen Rucksack
+    usage: /backpack
