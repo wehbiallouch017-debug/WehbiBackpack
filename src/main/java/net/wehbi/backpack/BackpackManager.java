@@ -2,7 +2,7 @@
 package net.wehbi.backpack;
 
 import java.util.Arrays;
-import java.util.UUID;
+import java.util.List;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -19,6 +19,7 @@ public class BackpackManager {
     }
 
     public Inventory createBackpack(Player player, BackpackTier tier) {
+
         String path = "backpacks." + player.getUniqueId() + ".items";
 
         Inventory inventory = Bukkit.createInventory(
@@ -27,22 +28,21 @@ public class BackpackManager {
                 "WEHBI BACKPACK - " + tier.getDisplayName()
         );
 
-        Object stored = plugin.getConfig().get(path);
+        List<ItemStack> items = plugin.getConfig().getItemStackList(path);
 
-        if (stored instanceof java.util.List<?> items) {
-            for (int i = 0; i < Math.min(items.size(), tier.getSlots()); i++) {
-                Object item = items.get(i);
-
-                if (item instanceof ItemStack stack) {
-                    inventory.setItem(i, stack);
-                }
-            }
+        for (int i = 0; i < Math.min(items.size(), tier.getSlots()); i++) {
+            inventory.setItem(i, items.get(i));
         }
 
         return inventory;
     }
 
     public void saveBackpack(Player player, Inventory inventory) {
+
+        if (player == null) {
+            return;
+        }
+
         String path = "backpacks." + player.getUniqueId() + ".items";
 
         plugin.getConfig().set(
@@ -58,6 +58,7 @@ public class BackpackManager {
             BackpackTier oldTier,
             BackpackTier newTier
     ) {
+
         Inventory oldBackpack = createBackpack(player, oldTier);
 
         Inventory newBackpack = Bukkit.createInventory(
