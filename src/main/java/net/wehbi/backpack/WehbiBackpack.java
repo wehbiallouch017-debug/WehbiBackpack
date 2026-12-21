@@ -1,7 +1,10 @@
 
 package net.wehbi.backpack;
 
-import org.bukkit.ChatColor;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -15,11 +18,16 @@ public class WehbiBackpack extends JavaPlugin implements Listener {
 
     private BackpackManager backpackManager;
 
+    private final Map<UUID, Inventory> openBackpacks = new HashMap<>();
+
     @Override
     public void onEnable() {
         saveDefaultConfig();
+
         backpackManager = new BackpackManager(this);
+
         getServer().getPluginManager().registerEvents(this, this);
+
         getLogger().info("WEHBI BACKPACK gestartet!");
     }
 
@@ -39,26 +47,42 @@ public class WehbiBackpack extends JavaPlugin implements Listener {
             return true;
         }
 
-        BackpackTier tier = BackpackTier.COPPER;
+        Inventory backpack = backpackManager.createBackpack(
+                player,
+                BackpackTier.COPPER
+        );
 
-        Inventory backpack = backpackManager.createBackpack(player, tier);
+        openBackpacks.put(player.getUniqueId(), backpack);
 
         player.openInventory(backpack);
+
         return true;
     }
 
     @EventHandler
     public void onBackpackClose(InventoryCloseEvent event) {
+
         if (!(event.getPlayer() instanceof Player player)) {
             return;
         }
 
-        Inventory inventory = event.getInventory();
+        UUID uuid = player.getUniqueId();
 
-        if (ChatColor.stripColor(inventory.getViewers().isEmpty()
-                ? "" : player.getOpenInventory().getTitle())
-                .startsWith("WEHBI BACKPACK")) {
-            backpackManager.saveBackpack(player, inventory);
+        Inventory backpack = openBackpacks.get(uuid);
+
+        if (backpack == event.getInventory()) {
+            backpackManager.saveBackpack(player, backpack);
+            openBackpacks.remove(uuid);
+        }
+    }
+
+    @Override
+    public void onDisable() {
+        for (Map.Entry<UUID, Inventory> entry : openBackpacks.entrySet()) {
+            backpackManager.saveBackpack(
+                    getServer().getPlayer(entry.getKey()),
+                    entry.getValue()
+            );
         }
     }
 }
