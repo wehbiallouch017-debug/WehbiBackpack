@@ -1,5 +1,5 @@
 name: WehbiBackpack
-version: 1.0.0
+version: 1.0.1
 main: net.wehbi.backpack.WehbiBackpack
 api-version: '26.3'
 author: Wehbi
