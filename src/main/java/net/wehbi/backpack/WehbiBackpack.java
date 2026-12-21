@@ -21,7 +21,18 @@ public class WehbiBackpack extends JavaPlugin implements Listener {
     private final Map<UUID, Inventory> openBackpacks = new HashMap<>();
 
     @Override
-    public void onEnable() {
+    public void onEnable() {BackpackCrafting backpackCrafting = new BackpackCrafting(this);
+backpackCrafting.registerRecipes();public void onEnable() {
+
+    saveDefaultConfig();
+
+    backpackManager = new BackpackManager(this);
+
+    BackpackCrafting backpackCrafting = new BackpackCrafting(this);
+    backpackCrafting.registerRecipes();
+
+    getServer().getPluginManager().registerEvents(this, this);
+}
 
         saveDefaultConfig();
 
