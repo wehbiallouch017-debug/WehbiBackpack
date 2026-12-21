@@ -21,7 +21,15 @@ public class WehbiBackpack extends JavaPlugin implements Listener {
     private final Map<UUID, BackpackTier> openBackpackTiers = new HashMap<>();
 
     @Override
-    public void onEnable() {
+    public void onEnable() {getServer().getPluginManager().registerEvents(
+        new BackpackListener(this), thisgetServer().getPluginManager().registerEvents(
+        new BackpackUpgradeListener(this), this
+);
+);
+
+getServer().getPluginManager().registerEvents(
+        new BackpackUpgradeListener(this), this
+);
 
         saveDefaultConfig();
 
