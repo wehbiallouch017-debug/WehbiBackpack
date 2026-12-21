@@ -18,9 +18,17 @@ public class BackpackManager {
         this.plugin = plugin;
     }
 
+    private String getPath(Player player, BackpackTier tier) {
+        return "backpacks."
+                + player.getUniqueId()
+                + "."
+                + tier.name().toLowerCase()
+                + ".items";
+    }
+
     public Inventory createBackpack(Player player, BackpackTier tier) {
 
-        String path = "backpacks." + player.getUniqueId() + ".items";
+        String path = getPath(player, tier);
 
         Inventory inventory = Bukkit.createInventory(
                 null,
@@ -28,7 +36,8 @@ public class BackpackManager {
                 "WEHBI BACKPACK - " + tier.getDisplayName()
         );
 
-        List<ItemStack> items = plugin.getConfig().getItemStackList(path);
+        List<ItemStack> items =
+                plugin.getConfig().getItemStackList(path);
 
         for (int i = 0; i < Math.min(items.size(), tier.getSlots()); i++) {
             inventory.setItem(i, items.get(i));
@@ -37,13 +46,17 @@ public class BackpackManager {
         return inventory;
     }
 
-    public void saveBackpack(Player player, Inventory inventory) {
+    public void saveBackpack(
+            Player player,
+            Inventory inventory,
+            BackpackTier tier
+    ) {
 
         if (player == null) {
             return;
         }
 
-        String path = "backpacks." + player.getUniqueId() + ".items";
+        String path = getPath(player, tier);
 
         plugin.getConfig().set(
                 path,
@@ -51,28 +64,5 @@ public class BackpackManager {
         );
 
         plugin.saveConfig();
-    }
-
-    public void upgradeBackpack(
-            Player player,
-            BackpackTier oldTier,
-            BackpackTier newTier
-    ) {
-
-        Inventory oldBackpack = createBackpack(player, oldTier);
-
-        Inventory newBackpack = Bukkit.createInventory(
-                null,
-                newTier.getSlots(),
-                "WEHBI BACKPACK - " + newTier.getDisplayName()
-        );
-
-        ItemStack[] oldItems = oldBackpack.getContents();
-
-        for (int i = 0; i < oldItems.length; i++) {
-            newBackpack.setItem(i, oldItems[i]);
-        }
-
-        saveBackpack(player, newBackpack);
     }
 }
