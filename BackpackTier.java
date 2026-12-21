@@ -35,4 +35,3 @@ public enum BackpackTier {
         return values()[next];
     }
 }
-
