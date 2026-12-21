@@ -1,7 +1,7 @@
 
 package net.wehbi.backpack;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.bukkit.Bukkit;
@@ -58,11 +58,13 @@ public class BackpackManager {
 
         String path = getPath(player, tier);
 
-        plugin.getConfig().set(
-                path,
-                Arrays.asList(inventory.getContents())
-        );
+        List<ItemStack> items = new ArrayList<>();
 
+        for (ItemStack item : inventory.getContents()) {
+            items.add(item == null ? null : item.clone());
+        }
+
+        plugin.getConfig().set(path, items);
         plugin.saveConfig();
     }
 }
