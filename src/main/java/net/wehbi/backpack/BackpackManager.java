@@ -1,4 +1,3 @@
-
 package net.wehbi.backpack;
 
 import java.util.ArrayList;
@@ -11,7 +10,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class BackpackManager {
-
     private final JavaPlugin plugin;
 
     public BackpackManager(JavaPlugin plugin) {
@@ -19,58 +17,39 @@ public class BackpackManager {
     }
 
     private String getPath(Player player, BackpackTier tier) {
-        return "backpacks."
-                + player.getUniqueId()
-                + "."
-                + tier.name().toLowerCase()
-                + ".items";
+        return "backpacks." + player.getUniqueId() + "."
+                + tier.name().toLowerCase() + ".items";
     }
 
     public Inventory createBackpack(Player player, BackpackTier tier) {
-
         String path = getPath(player, tier);
-
         Inventory inventory = Bukkit.createInventory(
-                null,
-                tier.getSlots(),
+                null, tier.getSlots(),
                 "WEHBI BACKPACK - " + tier.getDisplayName()
         );
 
-        List<ItemStack> items =
-                plugin.getConfig().getItemStackList(path);
-
-        for (int i = 0; i < Math.min(items.size(), tier.getSlots()); i++) {
-            inventory.setItem(i, items.get(i));
+        List<?> stored = plugin.getConfig().getList(path, List.of());
+        for (int i = 0; i < Math.min(stored.size(), tier.getSlots()); i++) {
+            Object value = stored.get(i);
+            if (value instanceof ItemStack item) {
+                inventory.setItem(i, item.clone());
+            }
         }
-
         return inventory;
     }
 
-    public void saveBackpack(
-            Player player,
-            Inventory inventory,
-            BackpackTier tier
-    ) {
-        if (player == null) {
-            return;
-        }
-
+    public void saveBackpack(Player player, Inventory inventory, BackpackTier tier) {
+        if (player == null) return;
         String path = getPath(player, tier);
         List<ItemStack> items = new ArrayList<>();
-
         for (ItemStack item : inventory.getContents()) {
             items.add(item == null ? null : item.clone());
         }
-
         plugin.getConfig().set(path, items);
         plugin.saveConfig();
     }
 
-    public boolean upgradeBackpack(
-            Player player,
-            BackpackTier oldTier,
-            BackpackTier newTier
-    ) {
+    public boolean upgradeBackpack(Player player, BackpackTier oldTier, BackpackTier newTier) {
         String oldPath = getPath(player, oldTier);
         String newPath = getPath(player, newTier);
 
@@ -78,23 +57,18 @@ public class BackpackManager {
         Inventory newInventory = createBackpack(player, newTier);
 
         for (ItemStack item : oldInventory.getContents()) {
-            if (item != null) {
-                if (newInventory.addItem(item.clone()).size() > 0) {
-                    return false;
-                }
+            if (item != null && newInventory.addItem(item.clone()).size() > 0) {
+                return false;
             }
         }
 
         List<ItemStack> items = new ArrayList<>();
-
         for (ItemStack item : newInventory.getContents()) {
             items.add(item == null ? null : item.clone());
         }
-
         plugin.getConfig().set(newPath, items);
         plugin.getConfig().set(oldPath, null);
         plugin.saveConfig();
-
         return true;
     }
 }
