@@ -21,26 +21,31 @@ public class WehbiBackpack extends JavaPlugin implements Listener {
     private final Map<UUID, Inventory> openBackpacks = new HashMap<>();
 
     @Override
-    public void onEnable() {BackpackCrafting backpackCrafting = new BackpackCrafting(this);
-backpackCrafting.registerRecipes();public void onEnable() {
-
-    saveDefaultConfig();
-
-    backpackManager = new BackpackManager(this);
-
-    BackpackCrafting backpackCrafting = new BackpackCrafting(this);
-    backpackCrafting.registerRecipes();
-
-    getServer().getPluginManager().registerEvents(this, this);
-}
+    public void onEnable() {
 
         saveDefaultConfig();
 
         backpackManager = new BackpackManager(this);
 
+        BackpackCrafting backpackCrafting = new BackpackCrafting(this);
+        backpackCrafting.registerRecipes();
+
         getServer().getPluginManager().registerEvents(this, this);
 
+        getServer().getPluginManager().registerEvents(
+                new BackpackListener(this), this
+        );
+
         getLogger().info("WEHBI BACKPACK gestartet!");
+    }
+
+    public void openBackpack(Player player, BackpackTier tier) {
+
+        Inventory backpack = backpackManager.createBackpack(player, tier);
+
+        openBackpacks.put(player.getUniqueId(), backpack);
+
+        player.openInventory(backpack);
     }
 
     @Override
@@ -60,14 +65,7 @@ backpackCrafting.registerRecipes();public void onEnable() {
             return true;
         }
 
-        Inventory backpack = backpackManager.createBackpack(
-                player,
-                BackpackTier.COPPER
-        );
-
-        openBackpacks.put(player.getUniqueId(), backpack);
-
-        player.openInventory(backpack);
+        openBackpack(player, BackpackTier.COPPER);
 
         return true;
     }
@@ -84,9 +82,7 @@ backpackCrafting.registerRecipes();public void onEnable() {
         Inventory backpack = openBackpacks.get(uuid);
 
         if (backpack == event.getInventory()) {
-
             backpackManager.saveBackpack(player, backpack);
-
             openBackpacks.remove(uuid);
         }
     }
@@ -103,6 +99,6 @@ backpackCrafting.registerRecipes();public void onEnable() {
             }
         }
 
-        getLogger().info("WEHBI BACKPACK gespeichert und beendet!");
+        getLogger().info("WEHBI BACKPACK beendet!");
     }
 }
