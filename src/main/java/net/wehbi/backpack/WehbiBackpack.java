@@ -16,108 +16,75 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class WehbiBackpack extends JavaPlugin implements Listener {
 
     private BackpackManager backpackManager;
-
     private final Map<UUID, Inventory> openBackpacks = new HashMap<>();
     private final Map<UUID, BackpackTier> openBackpackTiers = new HashMap<>();
 
     @Override
-    public void onEnable() {getServer().getPluginManager().registerEvents(
-        new BackpackListener(this), thisgetServer().getPluginManager().registerEvents(
-        new BackpackUpgradeListener(this), this
-);
-);
-
-getServer().getPluginManager().registerEvents(
-        new BackpackUpgradeListener(this), this
-);
-
+    public void onEnable() {
         saveDefaultConfig();
-
         backpackManager = new BackpackManager(this);
 
-        BackpackCrafting backpackCrafting = new BackpackCrafting(this);
-        backpackCrafting.registerRecipes();
-
         getServer().getPluginManager().registerEvents(this, this);
-        getServer().getPluginManager().registerEvents(
-                new BackpackListener(this), this
-        );
+        getServer().getPluginManager().registerEvents(new BackpackListener(this), this);
+        getServer().getPluginManager().registerEvents(new BackpackUpgradeListener(this), this);
 
+        new BackpackCrafting(this).registerRecipes();
         getLogger().info("WEHBI BACKPACK gestartet!");
     }
 
     public void openBackpack(Player player, BackpackTier tier) {
-
-        Inventory backpack = backpackManager.createBackpack(player, tier);
-
+        Inventory inventory = backpackManager.createBackpack(player, tier);
         UUID uuid = player.getUniqueId();
-
-        openBackpacks.put(uuid, backpack);
+        openBackpacks.put(uuid, inventory);
         openBackpackTiers.put(uuid, tier);
-
-        player.openInventory(backpack);
+        player.openInventory(inventory);
     }
 
     @Override
-    public boolean onCommand(
-            CommandSender sender,
-            Command command,
-            String label,
-            String[] args
-    ) {
-
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!command.getName().equalsIgnoreCase("backpack")) {
             return false;
         }
-
         if (!(sender instanceof Player player)) {
             sender.sendMessage("Nur Spieler können das benutzen!");
             return true;
         }
-
         openBackpack(player, BackpackTier.COPPER);
-
         return true;
     }
 
     @EventHandler
     public void onBackpackClose(InventoryCloseEvent event) {
-
         if (!(event.getPlayer() instanceof Player player)) {
             return;
         }
 
         UUID uuid = player.getUniqueId();
         Inventory backpack = openBackpacks.get(uuid);
-
-        if (backpack == event.getInventory()) {
-
-            BackpackTier tier = openBackpackTiers.get(uuid);
-
-            if (tier != null) {
-                backpackManager.saveBackpack(player, backpack, tier);
-            }
-
-            openBackpacks.remove(uuid);
-            openBackpackTiers.remove(uuid);
+        if (backpack != event.getInventory()) {
+            return;
         }
+
+        BackpackTier tier = openBackpackTiers.get(uuid);
+        if (tier != null) {
+            backpackManager.saveBackpack(player, backpack, tier);
+        }
+        openBackpacks.remove(uuid);
+        openBackpackTiers.remove(uuid);
     }
 
     @Override
     public void onDisable() {
-
-        for (Map.Entry<UUID, Inventory> entry :
-                new HashMap<>(openBackpacks).entrySet()) {
-
-            UUID uuid = entry.getKey();
-            Player player = getServer().getPlayer(uuid);
-            BackpackTier tier = openBackpackTiers.get(uuid);
-
-            if (player != null && tier != null) {
-                backpackManager.saveBackpack(player, entry.getValue(), tier);
+        if (backpackManager != null) {
+            for (Map.Entry<UUID, Inventory> entry : new HashMap<>(openBackpacks).entrySet()) {
+                UUID uuid = entry.getKey();
+                Player player = getServer().getPlayer(uuid);
+                BackpackTier tier = openBackpackTiers.get(uuid);
+                if (player != null && tier != null) {
+                    backpackManager.saveBackpack(player, entry.getValue(), tier);
+                }
             }
         }
-
         getLogger().info("WEHBI BACKPACK beendet!");
     }
 }
