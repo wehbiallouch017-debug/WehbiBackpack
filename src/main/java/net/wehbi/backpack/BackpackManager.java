@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.UUID;
 
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -20,7 +19,7 @@ public class BackpackManager {
     }
 
     public Inventory createBackpack(Player player, BackpackTier tier) {
-        String path = "backpacks." + player.getUniqueId();
+        String path = "backpacks." + player.getUniqueId() + ".items";
 
         Inventory inventory = Bukkit.createInventory(
                 null,
@@ -28,23 +27,26 @@ public class BackpackManager {
                 "WEHBI BACKPACK - " + tier.getDisplayName()
         );
 
-        ItemStack[] items = plugin.getConfig().getList(
-                path + ".items",
-                Arrays.asList(new ItemStack[tier.getSlots()])
-        ).toArray(new ItemStack[0]);
+        Object stored = plugin.getConfig().get(path);
 
-        for (int i = 0; i < Math.min(items.length, tier.getSlots()); i++) {
-            inventory.setItem(i, items[i]);
+        if (stored instanceof java.util.List<?> items) {
+            for (int i = 0; i < Math.min(items.size(), tier.getSlots()); i++) {
+                Object item = items.get(i);
+
+                if (item instanceof ItemStack stack) {
+                    inventory.setItem(i, stack);
+                }
+            }
         }
 
         return inventory;
     }
 
     public void saveBackpack(Player player, Inventory inventory) {
-        String path = "backpacks." + player.getUniqueId();
+        String path = "backpacks." + player.getUniqueId() + ".items";
 
         plugin.getConfig().set(
-                path + ".items",
+                path,
                 Arrays.asList(inventory.getContents())
         );
 
@@ -64,11 +66,12 @@ public class BackpackManager {
                 "WEHBI BACKPACK - " + newTier.getDisplayName()
         );
 
-        newBackpack.setContents(
-                Arrays.copyOf(oldBackpack.getContents(), newTier.getSlots())
-        );
+        ItemStack[] oldItems = oldBackpack.getContents();
+
+        for (int i = 0; i < oldItems.length; i++) {
+            newBackpack.setItem(i, oldItems[i]);
+        }
 
         saveBackpack(player, newBackpack);
     }
 }
-
