@@ -51,13 +51,11 @@ public class BackpackManager {
             Inventory inventory,
             BackpackTier tier
     ) {
-
         if (player == null) {
             return;
         }
 
         String path = getPath(player, tier);
-
         List<ItemStack> items = new ArrayList<>();
 
         for (ItemStack item : inventory.getContents()) {
@@ -66,5 +64,37 @@ public class BackpackManager {
 
         plugin.getConfig().set(path, items);
         plugin.saveConfig();
+    }
+
+    public boolean upgradeBackpack(
+            Player player,
+            BackpackTier oldTier,
+            BackpackTier newTier
+    ) {
+        String oldPath = getPath(player, oldTier);
+        String newPath = getPath(player, newTier);
+
+        Inventory oldInventory = createBackpack(player, oldTier);
+        Inventory newInventory = createBackpack(player, newTier);
+
+        for (ItemStack item : oldInventory.getContents()) {
+            if (item != null) {
+                if (newInventory.addItem(item.clone()).size() > 0) {
+                    return false;
+                }
+            }
+        }
+
+        List<ItemStack> items = new ArrayList<>();
+
+        for (ItemStack item : newInventory.getContents()) {
+            items.add(item == null ? null : item.clone());
+        }
+
+        plugin.getConfig().set(newPath, items);
+        plugin.getConfig().set(oldPath, null);
+        plugin.saveConfig();
+
+        return true;
     }
 }
