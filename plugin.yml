@@ -1,1 +1,8 @@
 
+name: WehbiBackpack
+version: 1.0.0
+main: net.wehbi.backpack.WehbiBackpack
+api-version: '26.1'
+author: Wehbi
+description: The official Wehbi Backpack plugin
+
