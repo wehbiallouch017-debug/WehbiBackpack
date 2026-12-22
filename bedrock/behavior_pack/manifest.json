@@ -2,18 +2,57 @@
   "format_version": 2,
   "header": {
     "name": "WEHBI BACKPACK - Behavior Pack",
-    "description": "WEHBI backpack item definition",
+    "description": "WEHBI backpack tiers, recipes and persistent player storage",
     "uuid": "c1d2e3f4-5a67-489b-9012-abcdef123401",
-    "version": [1, 0, 0],
-    "min_engine_version": [1, 21, 0]
+    "version": [
+      1,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
   },
-  "modules": [{
-    "type": "data",
-    "uuid": "d2e3f4a5-6b78-490c-a123-bcdef1234502",
-    "version": [1, 0, 0]
-  }],
-  "dependencies": [{
-    "uuid": "8b6a7d11-13a4-4f66-9e31-7a8a4c6b1201",
-    "version": [1, 0, 0]
-  }]
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "d2e3f4a5-6b78-490c-a123-bcdef1234502",
+      "version": [
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "e3f4a5b6-7c89-401d-b234-cdef12345003",
+      "version": [
+        1,
+        1,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "8b6a7d11-13a4-4f66-9e31-7a8a4c6b1201",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    }
+  ]
 }
