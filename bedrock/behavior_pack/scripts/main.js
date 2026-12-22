@@ -54,13 +54,13 @@ async function openBackpack(player, backpackId) {
   if (slots[index]) {
     const stored = makeStack(slots[index]);
     const leftover = inventory.addItem(stored);
-    if (leftover.size) {
+    if (leftover) {
       player.sendMessage("§cDein Inventar ist voll. Der Rucksackplatz bleibt belegt.");
       return;
     }
     slots[index] = null;
   } else {
-    if (!selected || Object.values(TIERS).some(t => selected.typeId === Object.keys(TIERS).find(k => TIERS[k] === t))) {
+    if (!selected || TIERS[selected.typeId]) {
       player.sendMessage("§cHalte zuerst einen normalen Gegenstand in deiner aktiven Hand.");
       return;
     }
