@@ -1,0 +1,9 @@
+{
+  "format_version":"1.20.80",
+  "minecraft:recipe_shapeless":{
+    "description":{"identifier":"wehbi:upgrade_netherite_backpack"},
+    "tags":["crafting_table"],
+    "ingredients":[{"item":"wehbi:diamond_backpack"},{"item":"minecraft:netherite_ingot","count":1}],
+    "result":{"item":"wehbi:netherite_backpack","count":1}
+  }
+}
