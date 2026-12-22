@@ -1,4 +1,4 @@
-import { world, system, ItemStack, DynamicPropertiesDefinition, EntityTypes } from "@minecraft/server";
+import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 
 const TIERS = {
@@ -42,7 +42,7 @@ async function openBackpack(player, backpackId) {
 
   const form = new ActionFormData()
     .title(`WEHBI RUCKSACK - ${tier.name}`)
-    .body(`Speicherplätze: ${tier.slots}\nWähle einen Platz. Leere Plätze nehmen den Gegenstand aus deiner aktiven Hotbar-Hand auf; belegte Plätze geben ihn zurück.`);
+    .body(`Speicherplätze: ${tier.slots}\nWähle einen Platz. Leere Plätze lagern den ersten normalen Gegenstand aus deinem Inventar ein; belegte Plätze geben ihn zurück.`);
   for (let i = 0; i < tier.slots; i++) {
     const entry = slots[i];
     form.button(entry ? `§aPlatz ${i + 1}: ${entry.id} x${entry.count}§r\nZurücknehmen` : `§7Platz ${i + 1}: leer§r\nGegenstand einlagern`);
@@ -50,7 +50,7 @@ async function openBackpack(player, backpackId) {
   const response = await form.show(player);
   if (response.canceled || response.selection === undefined) return;
   const index = response.selection;
-  const selected = inventory.getItem(player.selectedSlotIndex);
+  let selectedSlot = -1;\n  let selected;\n  for (let slot = 0; slot < inventory.size; slot++) {\n    const candidate = inventory.getItem(slot);\n    if (candidate && !TIERS[candidate.typeId]) { selectedSlot = slot; selected = candidate; break; }\n  }
   if (slots[index]) {
     const stored = makeStack(slots[index]);
     const leftover = inventory.addItem(stored);
@@ -65,7 +65,7 @@ async function openBackpack(player, backpackId) {
       return;
     }
     slots[index] = stackData(selected);
-    inventory.setItem(player.selectedSlotIndex, undefined);
+    inventory.setItem(selectedSlot, undefined);
   }
   all[backpackId] = slots;
   writeStorage(player, all);
