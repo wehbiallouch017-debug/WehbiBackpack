@@ -1,4 +1,3 @@
-
 package net.wehbi.backpack;
 
 import org.bukkit.Material;
@@ -16,59 +15,52 @@ import org.bukkit.persistence.PersistentDataType;
 public class BackpackListener implements Listener {
 
     private final WehbiBackpack plugin;
+    private final NamespacedKey backpackTierKey;
 
     public BackpackListener(WehbiBackpack plugin) {
         this.plugin = plugin;
+        this.backpackTierKey = new NamespacedKey(plugin, "backpack_tier");
     }
 
     @EventHandler
     public void onBackpackUse(PlayerInteractEvent event) {
-
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-
         if (event.getAction() != Action.RIGHT_CLICK_AIR
                 && event.getAction() != Action.RIGHT_CLICK_BLOCK) {
             return;
         }
 
-        ItemStack item = event.getItem();
+        // Handle either hand, so touch/controller players are not restricted
+        // to holding the backpack in the main hand.
+        EquipmentSlot hand = event.getHand();
+        if (hand == null) {
+            return;
+        }
 
-        if (item == null || item.getType() != Material.CHEST) {
+        ItemStack item = hand == EquipmentSlot.OFF_HAND
+                ? event.getPlayer().getInventory().getItemInOffHand()
+                : event.getPlayer().getInventory().getItemInMainHand();
+
+        if (item.getType() != Material.CHEST || !item.hasItemMeta()) {
             return;
         }
 
         ItemMeta meta = item.getItemMeta();
-
-        if (meta == null) {
-            return;
-        }
-
-        NamespacedKey key = new NamespacedKey(plugin, "backpack_tier");
-
         String tierName = meta.getPersistentDataContainer().get(
-                key,
-                PersistentDataType.STRING
-        );
+                backpackTierKey, PersistentDataType.STRING);
 
         if (tierName == null) {
             return;
         }
 
-        event.setCancelled(true);
-
-        Player player = event.getPlayer();
-
         BackpackTier tier;
-
         try {
             tier = BackpackTier.valueOf(tierName);
         } catch (IllegalArgumentException exception) {
             return;
         }
 
+        event.setCancelled(true);
+        Player player = event.getPlayer();
         plugin.openBackpack(player, tier);
     }
 }
-
