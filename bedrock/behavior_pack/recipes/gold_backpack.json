@@ -1,0 +1,9 @@
+{
+  "format_version":"1.20.80",
+  "minecraft:recipe_shapeless":{
+    "description":{"identifier":"wehbi:upgrade_gold_backpack"},
+    "tags":["crafting_table"],
+    "ingredients":[{"item":"wehbi:iron_backpack"},{"item":"minecraft:gold_ingot","count":8}],
+    "result":{"item":"wehbi:gold_backpack","count":1}
+  }
+}
