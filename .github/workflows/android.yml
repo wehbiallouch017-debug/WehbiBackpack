@@ -53,7 +53,7 @@ jobs:
           d.rectangle((27,32,36,39), fill=(184,112,54,255), outline=(60,38,20,255))
           im.save("build/bedrock-rp/textures/entity/wehbi_backpack.png")
           with open("build/bedrock-rp/textures/item_texture.json","w") as f:
-              json.dump({"resource_pack_name":"wehbi_backpack","texture_name":"atlas.items","texture_data":{"wehbi_backpack":{"textures":"textures/entity/wehbi_backpack"}}},f,indent=2)
+              json.dump({"resource_pack_name":"wehbi_backpack","texture_name":"atlas.items","texture_data":{k:{"textures":"textures/entity/wehbi_backpack"} for k in ["wehbi_backpack","wehbi_backpack_copper","wehbi_backpack_iron","wehbi_backpack_gold","wehbi_backpack_diamond","wehbi_backpack_netherite"]}},f,indent=2)
           with zipfile.ZipFile("build/WEHBI-BACKPACK-BEDROCK.mcpack","w",zipfile.ZIP_DEFLATED) as z:
               for root,_,files in os.walk("build/bedrock-rp"):
                   for name in files:
