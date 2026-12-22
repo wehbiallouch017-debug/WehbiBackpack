@@ -25,23 +25,32 @@ public class BackpackEquipmentListener implements Listener {
         this.tierKey = new NamespacedKey(plugin, "backpack_tier");
     }
 
-    // Pressing the normal swap-hands key (F on most PC layouts) opens the
-    // virtual equipment screen. The backpack itself is stored separately.
+    // F (the normal swap-hands key on many PC layouts):
+    // open the equipped backpack directly; if none is equipped, show its slot.
     @EventHandler
     public void onSwapHands(PlayerSwapHandItemsEvent event) {
-        event.setCancelled(true);
         Player player = event.getPlayer();
-        Inventory menu = Bukkit.createInventory(player, 27, TITLE);
         ItemStack equipped = plugin.getConfig().getItemStack(path(player));
-        if (equipped != null) {
-            menu.setItem(13, equipped.clone());
-        } else {
-            ItemStack placeholder = new ItemStack(Material.BARRIER);
-            ItemMeta meta = placeholder.getItemMeta();
-            meta.setDisplayName("§7Rucksack hier einsetzen");
-            placeholder.setItemMeta(meta);
-            menu.setItem(13, placeholder);
+        if (isBackpack(equipped)) {
+            event.setCancelled(true);
+            String tierName = equipped.getItemMeta().getPersistentDataContainer()
+                    .get(tierKey, PersistentDataType.STRING);
+            try {
+                plugin.openBackpack(player, BackpackTier.valueOf(tierName));
+            } catch (Exception ignored) {
+                player.sendMessage("§cDieser Rucksack ist ungültig.");
+            }
+            return;
         }
+
+        // If no backpack is equipped, use F to open the equipment slot.
+        event.setCancelled(true);
+        Inventory menu = Bukkit.createInventory(player, 27, TITLE);
+        ItemStack placeholder = new ItemStack(Material.BARRIER);
+        ItemMeta meta = placeholder.getItemMeta();
+        meta.setDisplayName("§7Rucksack hier einsetzen");
+        placeholder.setItemMeta(meta);
+        menu.setItem(13, placeholder);
         player.openInventory(menu);
     }
 
@@ -82,7 +91,6 @@ public class BackpackEquipmentListener implements Listener {
             return;
         }
 
-        // Shift-click a backpack from the player's inventory into the empty slot.
         if (raw >= top.getSize() && event.isShiftClick()) {
             ItemStack clicked = event.getCurrentItem();
             ItemStack equipped = top.getItem(13);
