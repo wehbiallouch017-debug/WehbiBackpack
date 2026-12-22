@@ -1,0 +1,12 @@
+{
+  "resource_pack_name":"wehbi_backpack",
+  "texture_name":"atlas.items",
+  "texture_data":{
+    "wehbi_backpack":{"textures":"textures/entity/wehbi_backpack"},
+    "wehbi_backpack_copper":{"textures":"textures/entity/wehbi_backpack"},
+    "wehbi_backpack_iron":{"textures":"textures/entity/wehbi_backpack"},
+    "wehbi_backpack_gold":{"textures":"textures/entity/wehbi_backpack"},
+    "wehbi_backpack_diamond":{"textures":"textures/entity/wehbi_backpack"},
+    "wehbi_backpack_netherite":{"textures":"textures/entity/wehbi_backpack"}
+  }
+}
