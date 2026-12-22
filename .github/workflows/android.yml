@@ -66,6 +66,32 @@ jobs:
               z.write("build/WEHBI-BACKPACK-BEDROCK.mcpack","WEHBI-BACKPACK-BEDROCK.mcpack")
               z.write("build/WEHBI-BACKPACK-BEHAVIOR.mcpack","WEHBI-BACKPACK-BEHAVIOR.mcpack")
           PY
+      - name: Gemeinsames Java-und-Bedrock-Paket erstellen
+        run: |
+          cat > build/INSTALLATION.txt <<'EOF'
+          WEHBI BACKPACK - Java + Bedrock Paket
+
+          JAVA:
+          Kopiere WehbiBackpack-1.0.1.jar in den plugins-Ordner deines Paper-Servers und starte den Server neu.
+
+          BEDROCK:
+          Importiere WEHBI-BACKPACK-STARTER.mcaddon in Minecraft Bedrock. Aktiviere Resource Pack und Behavior Pack in deiner Welt.
+
+          WICHTIG:
+          Beide Editionen benötigen ihre eigenen Dateien. Dieses ZIP bündelt sie gemeinsam.
+          Das Add-on ist experimentell: Rückentragefunktion, vollständige Item-Metadaten beim Lagern,
+          Upgrade-Datenmigration und Live-Server-Kompatibilität sind noch nicht fertig getestet.
+          EOF
+          cd build
+          zip -q WEHBI-BACKPACK-JAVA-BEDROCK.zip ../target/WehbiBackpack-1.0.1.jar WEHBI-BACKPACK-STARTER.mcaddon WEHBI-BACKPACK-BEDROCK.mcpack WEHBI-BACKPACK-BEHAVIOR.mcpack INSTALLATION.txt
+          cd ..
+      - name: Gemeinsames Paket bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: WEHBI-BACKPACK-JAVA-BEDROCK
+          path: build/WEHBI-BACKPACK-JAVA-BEDROCK.zip
+          if-no-files-found: error
+          retention-days: 30
       - name: Bedrock Add-on bereitstellen
         uses: actions/upload-artifact@v4
         with:
