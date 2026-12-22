@@ -1,7 +1,19 @@
-# WEHBI BACKPACK – Bedrock starter assets
+# WEHBI BACKPACK – Bedrock Add-on
 
-This folder contains a Bedrock custom item definition and the matching backpack geometry/attachable resource.
+This is an experimental Bedrock add-on for Minecraft 1.21+.
 
-Important: the attachable currently renders the backpack as an item attachable (hand-held). It is **not yet attached to the player's back** and does not provide a persistent 9/18/27/36/54-slot inventory. A real back-worn model and persistent inventory require additional Bedrock scripting/equipment integration and in-game testing. Do not describe this starter pack as a finished Bedrock release.
+## Included
+- Five custom items: copper, iron, gold, diamond and netherite.
+- Crafting recipe for copper and shapeless tier-upgrade recipes.
+- A script-powered personal storage menu. Use the backpack item to open it.
+- Stored slot data is saved on the player with a dynamic property.
+- Storage sizes: copper 9, iron 18, gold 27, diamond 36, netherite 54.
 
-The geometry is a backpack with a main body, front pocket, shoulder straps and top flap – not a head.
+## Current limitations
+- This is not yet a finished release and has not been tested in a live Bedrock world.
+- The model/attachable is currently an item visual; it is **not yet worn on the player's back**.
+- Upgrade recipes currently do not migrate stored contents between tiers. Empty the backpack before upgrading.
+- Storage stores item type and count; item metadata such as enchantments, custom names and durability is not preserved.
+- The Bedrock pack is separate from the Java Paper plugin. A shared cross-edition inventory and matching controls still need integration/testing.
+
+Import the `.mcaddon` file into Minecraft Bedrock, activate both packs in a test world, and enable the required scripting API if the game prompts for it.
