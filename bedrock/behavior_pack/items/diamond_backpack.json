@@ -1,0 +1,7 @@
+{
+  "format_version": "1.20.80",
+  "minecraft:item": {
+    "description": {"identifier":"wehbi:diamond_backpack","menu_category":{"category":"equipment"}},
+    "components": {"minecraft:icon":"wehbi_backpack_diamond","minecraft:display_name":{"value":"Diamond WEHBI Backpack"},"minecraft:max_stack_size":1}
+  }
+}
