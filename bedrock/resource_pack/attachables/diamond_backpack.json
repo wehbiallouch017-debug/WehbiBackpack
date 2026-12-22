@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "wehbi:diamond_backpack",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wehbi_backpack"
+      },
+      "geometry": {
+        "default": "geometry.wehbi_backpack"
+      },
+      "render_controllers": [
+        "controller.render.wehbi_backpack"
+      ]
+    }
+  }
+}
