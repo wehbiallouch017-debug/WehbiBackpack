@@ -26,6 +26,7 @@ public class WehbiBackpack extends JavaPlugin implements Listener {
 
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(new BackpackListener(this), this);
+        getServer().getPluginManager().registerEvents(new BackpackEquipmentListener(this), this);
         getServer().getPluginManager().registerEvents(new BackpackUpgradeListener(this), this);
 
         new BackpackCrafting(this).registerRecipes();
