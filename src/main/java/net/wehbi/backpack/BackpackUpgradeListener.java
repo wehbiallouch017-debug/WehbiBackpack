@@ -26,7 +26,7 @@ public class BackpackUpgradeListener implements Listener {
     }
 
     private BackpackTier getTier(ItemStack item) {
-        if (item == null || item.getType() != Material.BUNDLE || !item.hasItemMeta()) return null;
+        if (item == null || (item.getType() != Material.BUNDLE && item.getType() != Material.CHEST) || !item.hasItemMeta()) return null;
         String name = item.getItemMeta().getPersistentDataContainer()
                 .get(tierKey, PersistentDataType.STRING);
         if (name == null) return null;
