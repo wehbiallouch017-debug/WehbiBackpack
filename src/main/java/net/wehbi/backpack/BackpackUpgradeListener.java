@@ -26,14 +26,10 @@ public class BackpackUpgradeListener implements Listener {
     }
 
     private BackpackTier getTier(ItemStack item) {
-        if (item == null || item.getType() != Material.CHEST || !item.hasItemMeta()) {
-            return null;
-        }
+        if (item == null || item.getType() != Material.BUNDLE || !item.hasItemMeta()) return null;
         String name = item.getItemMeta().getPersistentDataContainer()
                 .get(tierKey, PersistentDataType.STRING);
-        if (name == null) {
-            return null;
-        }
+        if (name == null) return null;
         try {
             return BackpackTier.valueOf(name);
         } catch (IllegalArgumentException ignored) {
@@ -52,28 +48,20 @@ public class BackpackUpgradeListener implements Listener {
     }
 
     private boolean isValidUpgrade(ItemStack[] matrix) {
-        if (matrix.length != 9) {
-            return false;
-        }
+        if (matrix.length != 9) return false;
         BackpackTier oldTier = getTier(matrix[4]);
-        if (oldTier == null || oldTier.getNextTier() == null) {
-            return false;
-        }
+        if (oldTier == null || oldTier.getNextTier() == null) return false;
         Material required = getUpgradeMaterial(oldTier);
         for (int i = 0; i < matrix.length; i++) {
-            if (i == 4) {
-                continue;
-            }
+            if (i == 4) continue;
             ItemStack item = matrix[i];
-            if (item == null || item.getType() != required || item.getAmount() < 1) {
-                return false;
-            }
+            if (item == null || item.getType() != required || item.getAmount() < 1) return false;
         }
         return true;
     }
 
     private ItemStack createUpgradedBackpack(BackpackTier tier) {
-        ItemStack backpack = new ItemStack(Material.CHEST);
+        ItemStack backpack = new ItemStack(Material.BUNDLE);
         ItemMeta meta = backpack.getItemMeta();
         meta.setDisplayName("§6WEHBI BACKPACK - " + tier.getDisplayName());
         meta.getPersistentDataContainer().set(tierKey, PersistentDataType.STRING, tier.name());
@@ -83,9 +71,7 @@ public class BackpackUpgradeListener implements Listener {
 
     @EventHandler
     public void onPrepareCraft(PrepareItemCraftEvent event) {
-        if (!(event.getRecipe() instanceof ShapedRecipe recipe) || !isUpgradeRecipe(recipe)) {
-            return;
-        }
+        if (!(event.getRecipe() instanceof ShapedRecipe recipe) || !isUpgradeRecipe(recipe)) return;
         ItemStack[] matrix = event.getInventory().getMatrix();
         if (!isValidUpgrade(matrix)) {
             event.getInventory().setResult(null);
@@ -97,24 +83,19 @@ public class BackpackUpgradeListener implements Listener {
 
     @EventHandler
     public void onCraft(CraftItemEvent event) {
-        if (!(event.getRecipe() instanceof ShapedRecipe recipe) || !isUpgradeRecipe(recipe)) {
-            return;
-        }
+        if (!(event.getRecipe() instanceof ShapedRecipe recipe) || !isUpgradeRecipe(recipe)) return;
         if (!(event.getWhoClicked() instanceof Player player) || event.isShiftClick()) {
             event.setCancelled(true);
             return;
         }
-
         ItemStack[] matrix = event.getInventory().getMatrix();
         if (!isValidUpgrade(matrix)) {
             event.setCancelled(true);
             return;
         }
-
         BackpackTier oldTier = getTier(matrix[4]);
         BackpackTier newTier = oldTier.getNextTier();
         BackpackManager manager = new BackpackManager(plugin);
-
         if (!manager.upgradeBackpack(player, oldTier, newTier)) {
             event.setCancelled(true);
             player.sendMessage("§cUpgrade nicht möglich. Bitte prüfe den Speicherplatz.");
