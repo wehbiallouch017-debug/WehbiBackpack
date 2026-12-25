@@ -29,7 +29,7 @@ public class BackpackListener implements Listener {
                 ? event.getPlayer().getInventory().getItemInOffHand()
                 : event.getPlayer().getInventory().getItemInMainHand();
 
-        if (item.getType() != Material.BUNDLE || !item.hasItemMeta()) return;
+        if ((item.getType() != Material.BUNDLE && item.getType() != Material.CHEST) || !item.hasItemMeta()) return;
         ItemMeta meta = item.getItemMeta();
         String tierName = meta.getPersistentDataContainer().get(
                 backpackTierKey, PersistentDataType.STRING);
