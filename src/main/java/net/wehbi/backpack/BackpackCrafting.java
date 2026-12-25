@@ -1,4 +1,3 @@
-
 package net.wehbi.backpack;
 
 import org.bukkit.Bukkit;
@@ -11,7 +10,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class BackpackCrafting {
-
     private final JavaPlugin plugin;
 
     public BackpackCrafting(JavaPlugin plugin) {
@@ -19,13 +17,7 @@ public class BackpackCrafting {
     }
 
     public void registerRecipes() {
-
         registerBackpack(BackpackTier.COPPER, Material.COPPER_INGOT);
-        registerBackpack(BackpackTier.IRON, Material.IRON_INGOT);
-        registerBackpack(BackpackTier.GOLD, Material.GOLD_INGOT);
-        registerBackpack(BackpackTier.DIAMOND, Material.DIAMOND);
-        registerBackpack(BackpackTier.NETHERITE, Material.NETHERITE_INGOT);
-
         registerUpgrade(BackpackTier.COPPER, Material.IRON_INGOT);
         registerUpgrade(BackpackTier.IRON, Material.GOLD_INGOT);
         registerUpgrade(BackpackTier.GOLD, Material.DIAMOND);
@@ -33,78 +25,35 @@ public class BackpackCrafting {
     }
 
     private ItemStack createBackpack(BackpackTier tier) {
-
-        ItemStack backpack = new ItemStack(Material.CHEST);
+        ItemStack backpack = new ItemStack(Material.BUNDLE);
         ItemMeta meta = backpack.getItemMeta();
-
         meta.setDisplayName("§6WEHBI BACKPACK - " + tier.getDisplayName());
-
         meta.getPersistentDataContainer().set(
                 new NamespacedKey(plugin, "backpack_tier"),
-                PersistentDataType.STRING,
-                tier.name()
-        );
-
+                PersistentDataType.STRING, tier.name());
         backpack.setItemMeta(meta);
-
         return backpack;
     }
 
-    private void registerBackpack(
-            BackpackTier tier,
-            Material material
-    ) {
-
-        ItemStack backpack = createBackpack(tier);
-
-        NamespacedKey key = new NamespacedKey(
-                plugin,
-                "backpack_" + tier.name().toLowerCase()
-        );
-
-        ShapedRecipe recipe = new ShapedRecipe(key, backpack);
-
-        recipe.shape(
-                "MMM",
-                "MCM",
-                "MMM"
-        );
-
+    private void registerBackpack(BackpackTier tier, Material material) {
+        NamespacedKey key = new NamespacedKey(plugin, "backpack_" + tier.name().toLowerCase());
+        ShapedRecipe recipe = new ShapedRecipe(key, createBackpack(tier));
+        recipe.shape("MMM", "MCM", "MMM");
         recipe.setIngredient('M', material);
         recipe.setIngredient('C', Material.CHEST);
-
         Bukkit.addRecipe(recipe);
     }
 
-    private void registerUpgrade(
-            BackpackTier oldTier,
-            Material material
-    ) {
-
+    private void registerUpgrade(BackpackTier oldTier, Material material) {
         BackpackTier newTier = oldTier.getNextTier();
+        if (newTier == null) return;
 
-        if (newTier == null) {
-            return;
-        }
-
-        ItemStack backpack = createBackpack(newTier);
-
-        NamespacedKey key = new NamespacedKey(
-                plugin,
-                "upgrade_" + oldTier.name().toLowerCase()
-        );
-
-        ShapedRecipe recipe = new ShapedRecipe(key, backpack);
-
-        recipe.shape(
-                "MMM",
-                "MBM",
-                "MMM"
-        );
-
+        NamespacedKey key = new NamespacedKey(plugin, "upgrade_" + oldTier.name().toLowerCase());
+        ShapedRecipe recipe = new ShapedRecipe(key, createBackpack(newTier));
+        recipe.shape("MMM", "MBM", "MMM");
         recipe.setIngredient('M', material);
-        recipe.setIngredient('B', Material.CHEST);
-
+        // The listener verifies that the centre bundle is a real WEHBI backpack.
+        recipe.setIngredient('B', Material.BUNDLE);
         Bukkit.addRecipe(recipe);
     }
 }
