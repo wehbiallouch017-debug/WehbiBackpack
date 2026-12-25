@@ -121,7 +121,7 @@ public class BackpackEquipmentListener implements Listener {
     }
 
     private boolean isBackpack(ItemStack item) {
-        if (item == null || item.getType() != Material.BUNDLE || !item.hasItemMeta()) return false;
+        if (item == null || (item.getType() != Material.BUNDLE && item.getType() != Material.CHEST) || !item.hasItemMeta()) return false;
         return item.getItemMeta().getPersistentDataContainer().has(tierKey, PersistentDataType.STRING);
     }
 
