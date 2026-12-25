@@ -2,17 +2,16 @@ package net.wehbi.backpack;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
@@ -28,26 +27,27 @@ public class BackpackEquipmentListener implements Listener {
         this.tierKey = new NamespacedKey(plugin, "backpack_tier");
     }
 
-    // Intercepts the normal swap-hands key (usually F on Java Edition).
     @EventHandler
     public void onSwapHands(PlayerSwapHandItemsEvent event) {
+        event.setCancelled(true);
         Player player = event.getPlayer();
         ItemStack equipped = plugin.getConfig().getItemStack(path(player));
         if (isBackpack(equipped)) {
-            event.setCancelled(true);
             openEquippedBackpack(player, equipped);
             return;
         }
+        openEquipmentMenu(player, equipped);
+    }
 
-        event.setCancelled(true);
-        Inventory menu = Bukkit.createInventory(player, 27, TITLE);
+    private void openEquipmentMenu(Player player, ItemStack equipped) {
+        Inventory menu = Bukkit.createInventory(null, 27, TITLE);
         ItemStack filler = namedItem(Material.GRAY_STAINED_GLASS_PANE, " ");
         for (int i = 0; i < menu.getSize(); i++) menu.setItem(i, filler);
-
-        menu.setItem(4, namedItem(Material.PURPLE_DYE, "§dWEHBI BACKPACK",
-                "§7Setze deinen Rucksack in den Slot.",
-                "§7Drücke danach auf Öffnen."));
-        menu.setItem(13, namedItem(Material.BARRIER, "§7Rucksack hier einsetzen"));
+        menu.setItem(4, namedItem(Material.BUNDLE, "§dWEHBI BACKPACK",
+                "§7Klicke einen Rucksack in deinem Inventar an,",
+                "§7um ihn in den Ausrüstungsslot zu legen."));
+        menu.setItem(13, isBackpack(equipped) ? equipped.clone()
+                : namedItem(Material.BARRIER, "§7Rucksack hier einsetzen"));
         menu.setItem(22, namedItem(Material.LIME_DYE, "§aRucksack öffnen"));
         player.openInventory(menu);
     }
@@ -63,22 +63,14 @@ public class BackpackEquipmentListener implements Listener {
         if (raw < 0) return;
 
         if (raw == 13) {
-            ItemStack current = top.getItem(13);
-            if (current != null && current.getType() == Material.BARRIER) current = null;
+            ItemStack equipped = top.getItem(13);
+            if (equipped != null && equipped.getType() == Material.BARRIER) equipped = null;
             ItemStack cursor = event.getCursor();
             if (isBackpack(cursor)) {
-                if (isBackpack(current)) {
-                    top.setItem(13, cursor.clone());
-                    player.setItemOnCursor(current.clone());
-                } else {
-                    top.setItem(13, cursor.clone());
-                    player.setItemOnCursor(null);
-                }
-                return;
-            }
-            if ((cursor == null || cursor.getType() == Material.AIR) && isBackpack(current)
-                    && event.getClick() == ClickType.RIGHT) {
-                player.setItemOnCursor(current.clone());
+                top.setItem(13, cursor.clone());
+                player.setItemOnCursor(equipped == null ? null : equipped.clone());
+            } else if ((cursor == null || cursor.getType() == Material.AIR) && isBackpack(equipped)) {
+                player.setItemOnCursor(equipped.clone());
                 top.setItem(13, namedItem(Material.BARRIER, "§7Rucksack hier einsetzen"));
             }
             return;
@@ -87,17 +79,20 @@ public class BackpackEquipmentListener implements Listener {
         if (raw == 22) {
             ItemStack equipped = top.getItem(13);
             if (isBackpack(equipped)) openEquippedBackpack(player, equipped);
-            else player.sendMessage("§cSetze zuerst einen Rucksack in den Slot.");
+            else player.sendMessage("§cLege zuerst einen Rucksack in den Slot.");
             return;
         }
 
-        if (raw >= top.getSize() && event.isShiftClick()) {
+        // Clicking a backpack in the player's inventory equips it directly.
+        if (raw >= top.getSize()) {
+            int playerSlot = raw - top.getSize();
             ItemStack clicked = event.getCurrentItem();
+            if (!isBackpack(clicked)) return;
+
             ItemStack equipped = top.getItem(13);
-            if (isBackpack(clicked) && !isBackpack(equipped)) {
-                top.setItem(13, clicked.clone());
-                event.setCurrentItem(null);
-            }
+            if (equipped != null && equipped.getType() == Material.BARRIER) equipped = null;
+            player.getInventory().setItem(playerSlot, equipped == null ? null : equipped.clone());
+            top.setItem(13, clicked.clone());
         }
     }
 
@@ -114,15 +109,19 @@ public class BackpackEquipmentListener implements Listener {
     private void openEquippedBackpack(Player player, ItemStack item) {
         String tierName = item.getItemMeta().getPersistentDataContainer()
                 .get(tierKey, PersistentDataType.STRING);
+        if (tierName == null) {
+            player.sendMessage("§cDieser Rucksack hat keine gültige Stufe.");
+            return;
+        }
         try {
             plugin.openBackpack(player, BackpackTier.valueOf(tierName));
-        } catch (Exception ignored) {
+        } catch (IllegalArgumentException ignored) {
             player.sendMessage("§cDieser Rucksack ist ungültig.");
         }
     }
 
     private boolean isBackpack(ItemStack item) {
-        if (item == null || item.getType() != Material.CHEST || !item.hasItemMeta()) return false;
+        if (item == null || item.getType() != Material.BUNDLE || !item.hasItemMeta()) return false;
         return item.getItemMeta().getPersistentDataContainer().has(tierKey, PersistentDataType.STRING);
     }
 
