@@ -8,6 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -94,6 +95,30 @@ public class BackpackEquipmentListener implements Listener {
             player.getInventory().setItem(playerSlot, equipped == null ? null : equipped.clone());
             top.setItem(13, clicked.clone());
         }
+    }
+
+
+    @EventHandler
+    public void onEquipmentDrag(InventoryDragEvent event) {
+        if (!TITLE.equals(event.getView().getTitle())) return;
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+
+        // Only allow a backpack to be placed into the dedicated equipment slot.
+        if (!event.getRawSlots().contains(13)) return;
+        ItemStack cursor = event.getOldCursor();
+        if (!isBackpack(cursor)) {
+            event.setCancelled(true);
+            return;
+        }
+
+        event.setCancelled(true);
+        Inventory top = event.getView().getTopInventory();
+        ItemStack currentlyEquipped = top.getItem(13);
+        if (currentlyEquipped != null && currentlyEquipped.getType() == Material.BARRIER) {
+            currentlyEquipped = null;
+        }
+        top.setItem(13, cursor.clone());
+        player.setItemOnCursor(currentlyEquipped == null ? null : currentlyEquipped.clone());
     }
 
     @EventHandler
